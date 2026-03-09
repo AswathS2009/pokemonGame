@@ -6,8 +6,8 @@
     href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
   />
   <style>
-    * {
-      font-family: "Press Start 2P", cursive;
+    /* {
+      font-family: 'Press Start 2P', cursive;
       box-sizing: border-box;
     }
 
@@ -27,8 +27,496 @@
     button:hover {
       background-color: #ddd;
     }
+
+    .help-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: #ff3333;
+      color: white;
+      padding: 10px 20px;
+      border: 3px solid white;
+      font-size: 14px;
+      z-index: 100;
+      cursor: pointer;
+    }
+
+    .help-toggle:hover {
+      background-color: #cc0000
+    } 
+
+    .help-panel {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: white;
+      border: 4px solid black;
+      padding: 20px;
+      max-width: 600px;
+      max-height: 80vh;
+      overflow-y: auto;
+      z-index: 200;
+      display: none;
+    }
+
+    .help-panel h2 {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #ff3333;
+    }
+
+    .help-panel h3 {
+      font-size: 12px;
+      margin-top: 15px;
+      margin-bottom: 8px;
+    }
+
+    .help-panel p {
+      font-size: 10px;
+      line-height: 1.6;
+      margin: 5px 0;
+    }
+
+    .help-panel .key {
+      background-color: #333;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 10px;
+    }
+
+    .close-help {
+      float: right;
+      background-color: #333;
+      color: white;
+      padding: 5px 15px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .overlay-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0,0,0,0.7);
+      z-index: 150;
+      display: none;
+    }*/
+
+    /*#gameCornerDecor {
+      position: fixed;
+      right: 10px;
+      bottom:10px;
+      width: 250px;
+      background-color: #ffd700;
+      border: 4px solid black;
+      padding: 15px;
+      text-align: center;
+      font-family: 'Press Start 2P';
+      font-size: 12px;
+      z-index: 50;
+      box-shadow: 5px 5px 0 rgba(0,0 0,0.3);
+    }
+
+    body {
+      background: linear-gradient(135deg, #ffd700 0%, #ffa500 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    div[style*='display: inline-block'] {
+      border: 8px solid #333;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+
+    .health-bar-container {
+      background-color: #ccc;
+      height: 12px;
+      border: 2px solid #333;
+      margin: 8px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .health-bar-fill {
+      background: linear-gradient(90deg, #00ff00 0%, #ffff00 50%, #ff0000 100%);
+      height: 100%;
+      transition: width 0.3s ease;
+      position: relative;
+    }
+
+    .health-bar-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(255,255,255,0.4) 0%,
+        transparent 50%
+      );
+    }
+
+    #userInterface {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
+    }
+
+    #attacksBox button {
+      padding: 12px;
+      margin: 5px;
+      background-color: #4caf50;
+      color: white;
+      border: 2px solid #333;
+      font-family: 'Press Start 2P';
+      font-size: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    #attacksBox button:hover {
+      background-color: #45a049;
+      transform: scale(1.05);
+      box-shadow: 0 0 10px rgba(0,0,0, 0.3);
+    }
+
+    #attackBox button:active {
+      transform: scale(0.95);
+    }
+
+    #dialogueBox {
+      font-size: 11px;
+      font-weight: bold;
+      color: #333;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    #characterDialogueBox {
+      font-size: 11px;
+      line-height: 1.6;
+      padding: 15px;
+      background: linear-gradient(135deg, #ffffff 0%, #fffacd 100%);
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .monster-name {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #ff3333;
+    }
+
+    button {
+      transition: all 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .help-toggle {
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        box-shadow: 0 0 5px #ff3333;
+      }
+      50% {
+        box-shadow: 0 0 15px #ff3333;
+      }
+    }*/
+
+    * {
+      font-family: 'Press Start 2P', cursive;
+      box-sizing: border-box
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 0%, #764ba2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    div[style*='display: inline-block'] {
+      border: 12px solid #2c3e50;
+      box-shadow: 0 20px 60px rgbs(0,0,0,0.4), insert 0 0 0 2px #ecf0f1;
+      background-color: #000;
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      background-color: #1a1a1a;
+    }
+
+    .help-toggle {
+      position: fixed;
+      top: 20px;
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+      color: white;
+      padding: 12px 24px;
+      border: 3px solid white;
+      font-size: 14px;
+      z-index: 100;
+      cursor:pointer;
+      box-shadow: 0 8px 15px rgba(255,107,107,0.4);
+      transition: all 0.3s ease;
+      border-radius: 8px;
+    }
+
+    .help-toggle:hover {
+      transform: translate(-3px);
+      box-shadow: 0 12px 25px rgba(255,107,107,0.6);
+    }
+
+    .help-toggle:active {
+      transform: translateY(-1px);
+    }
+
+    .help-panel {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      border: 6px solid #2c3e50;
+      border-radius: 12px;
+      padding: 30px;
+      max-width: 650px;
+      max-height: 80vh;
+      overflow-y: auto;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+    }
+
+    .help-panel::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .help-panel::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+
+    .help-panel h2 {
+      font-size: 20px;
+      margin-bottom: 20px;
+      color: #667eea;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .help-panel h3 {
+      font-size: 14px;
+      margin-top: 18px;
+      margin-bottom: 10px;
+      color: #764ba2;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 5px;
+    }
+
+    .help-panel p {
+      font-size: 11px;
+      line-height: 1.8;
+      margin: 8px 0;
+      color: #333;
+    }
+
+    .help-panel .key {
+      background: linear-gradient(135deg, #333 0%, #555 100%);
+      color: #ffff00;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: bold;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      display: inline-block;
+      margin: 0 4px;
+    }
+
+    .close-help {
+      float: right;
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+      color: white;
+      padding: 8px 18px;
+      font-size: 12px;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      box-shadow: 0 4px 10px rgba(255,107,107,0.3);
+      transition: all 0.3s ease;
+    }
+
+    .close-help:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 15px rgba(255,107,107,0.4);
+    }
+
+    .overlay-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.8);
+      z-index: 150;
+      display: none;
+    }
+
+    #gameCornerDecor {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+      border: 6px solid #2c3e50;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      font-size: 14px;
+      z-index: 50;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% {transform: translateY(0px);}
+      50% { transform: translateY(-10px);}
+    }
+
+    .help-bar-container {
+      background-color: #ecf0f1;
+      height: 16px;
+      border: 3px solid #2c3e50;
+      margin: 10px 0;
+      position: relative;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    .help-bar-fill {
+      background: linear-gradient(90deg, #2ecc71 0%, #f1c40f 50%, #e74c3c 100%);
+      height: 100%;
+      transition: width 0.4s ease;
+      position: relative;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.3);
+    }
+
+    .health-bar-fill::after {
+      content:'';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, transparent 50%);
+    }
+    #userInterface {
+      background: linear-gradient(135deg, #ffffff 0%, #ecf0f1 100%);
+      box-shadow: inset 0 0 0 2px #bdc3c7;
+    }
+
+    [style*='width: 250px'][style*='border: 4px black solid'] {
+      background: linear-gradient(135deg, #ffffff 0%, #f5f7fa 100%)
+      !important;
+      border: 4px solid #2c3e50 !important;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+
+    [style*='width: 250px'][style*='border: 4px black solid']:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .monster-name {
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #667eea;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+
+    #attackBox {
+      display: grid !important;
+    }
+    
   </style>
 </head>
+
+<button class="help-toggle" onclick="toggleHelp()">? HELP</button>
+<div id="gameCornerDecor">POKÉMON ADVENTURE</div>
+<div class="overlay-bg" id="helpOverlay" onclick="toggleHelp()"></div>
+<div class="help-panel" id="helpPanel">
+  <button class="close-help" onclick="toggleHelp()">X CLOSE</button>
+  <h2>Game Control</h2>
+
+  <h3>MOVEMENT</h3>
+  <p><span>W</span> - Move Up</p>
+  <p><span>A</span> - Move Left</p>
+  <p><span>S</span> - Move Down</p>
+  <p><span>D</span> - Move Right</p>
+  
+  <h3>INTERACTIONS</h3>
+  <p><span class="key">SPACE</span> - Talk to NPCs / Continue dialogue</p>
+  <p><span class="key">CLICK</span> - Start game audio</p>
+
+  <h3>HOW TO PLAY</h3>
+  <p>🗺️ <strong>Explore the town:</strong> Move around using WASD keys</p>
+  <p>💬 <strong>Talk to Villagers:</strong> Walk up to NPCs and press SPACE</p>
+  <p>
+   ⚔️ <strong>During battles:</strong> Walk through grass (darker areas)
+  </p>
+  <p>⚔️ <strong>During battles:</strong> Click attack buttons to fight</p>
+  <p>⚔️  <strong>Track health:</strong>  Watch the green health bars</p>
+
+  <h3>BATTLE SYSTEM</h3>
+  <p>. Random encounters occur in tall grass (1% change per step)</p>
+  <p>. Choose attacks by clicking buttons</p>
+  <p>. Each attack has different damage and efforts</p>
+  <p>. Reduce enemy health to 0 to win</p>
+  <p>. Click dialogue box to continue battle messages</p>
+
+  <h3>TIPS</h3>
+  <p>🌟 Stay away from red grass if you want to avoid battles</p>
+  <p>🌟 Talk to everyone - they might have usefull info</p>
+  <p>🌟 Watch attack types and colors when choosing moves</p>
+</div>
+
 
 <div style="display: inline-block; position: relative">
   <div
@@ -73,7 +561,7 @@
         padding: 12px;
       "
     >
-      <h1 style="font-size: 16px">Draggle</h1>
+      <h1 style="font-size: 16px; margin: 0 0 10px 0">Draggle</h1>
       <div style="position: relative">
         <div
           style="height: 5px; background-color: #ccc; margin-top: 10px"
@@ -90,6 +578,12 @@
           "
         ></div>
       </div>
+      <p
+        style = "font-size: 9px; margin: 5px 0; text-align: right"
+        id="enemyHPText"
+        >
+        100/100 HP
+      </p>
     </div>
 
     <div
@@ -101,25 +595,23 @@
         right: 50px;
         border: 4px black solid;
         padding: 12px;
+        box-shadow: 3px 3px 10px rgba(0,0,0,0.3);
       "
     >
-      <h1 style="font-size: 16px">Emby</h1>
-      <div style="position: relative">
-        <div
-          style="height: 5px; background-color: #ccc; margin-top: 10px"
-        ></div>
+      <h1 style="font-size: 16px; margin: 0 0 10px 0;">Emby</h1>
+      <div class="health-bar-container">
         <div
           id="playerHealthBar"
-          style="
-            height: 5px;
-            background-color: green;
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-          "
+          class="health-bar-fill"
+          style="width: 100%;"
         ></div>
       </div>
+      <p
+       style="font-size: 9px; margin: 5px 0; text-align: right;"
+       id="playerHPText"
+      >
+        100/100 HP
+      </p>
     </div>
 
     <div
@@ -172,19 +664,87 @@
     </div>
   </div>
 </div>
+
+<script>
+   function toggleHelp() {
+    const panel = document.getElementById('helpPanel')
+    const overlay = document.getElementById('helpOverlay')
+
+    if (panel.style.display === 'none' || panel.style.display === '') {
+      panel.style.display = 'block'
+      overlay.style.display = 'block'
+    } else {
+      panel.style.display = 'none'
+      overlay.style.display = 'none'
+    }
+   }
+</script>
+
+<script>
+  function updateHealthBars(playerHP, enemyHP, maxHP) {
+    const playerPercent = (playerHP / maxHP) * 100
+    const enemyPercent = (enemyHP / maxHP) * 100
+
+    document.getElementById('playerHealthBar').style.width = playerPercent + '%'
+    document.getElementById('enemyHealthBar').style.width = enemyPercent + '%'
+
+    document.getElementById('playerHPText').textContent = enemyHP + '/' + maxHP + 'HP'
+
+  }
+
+  function showDamage(element, damage) {
+    const damageText = document.createElement('div')
+    damageText.textContent = '-' + damage
+    damageText.style.cssText = `
+       position: absolute;
+       color: #ff0000;
+       font-weight: bold;
+       font-size: 20px;
+       pointer-event: none;
+       z-index: 100;
+       animation: floatUp 1s ease-out forward;
+    `
+
+    const style = document.createElement('style')
+    style.textContent = `
+      @keyframes floatUp {
+        0% {transform: translateY(0) translateX(0); opacity: 1;}
+        100% { transform: translateY(-50px) translateX(20px); opacity: 0;}
+      }
+    `
+    document.head.appendChild(style)
+    element.appendChild(damageText)
+
+    setTimeout(() => damageText.remove(), 1000)
+  }
+
+  function animateAttack(attacker) {
+    attacker.style.transition = 'transform 0.3s ease'
+    attacker.style.transform = 'scale(1.1)'
+    setTimout(() => {
+      attacker.style.transform = 'scale(1)'
+    }, 300)
+  }
+</script>
+
 <script
-    src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"
-    integrity="sha512-6+YN/9o9BWrk6wSfGxQGpt3EUK6XeHi6yeHV+TYD2GR0Sj/cggRpXr1BrAQf0as6XslxomMUxXp2vIl+fv0QRA=="
-    crossorigin="anonymous"
-    referrerpolicy="no-referrer"
+  src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"
+  integrity="sha512-6+YN/9o9BWrk6wSfGxQGpt3EUK6XeHi6yeHV+TYD2GR0Sj/cggRpXr1BrAQf0as6XslxomMUxXp2vIl+fv0QRA=="
+  crossorigin="anonymous"
+  referrerpolicy="no-referrer"
+></script>
+<script
+   src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"
+  integrity="sha512-H6cPm97FAsgIKmlBA4s774vqoN24V5gSQL4yBTDOY2su2DeXZVhQPxFK4P6GPdnZqM9fg1G3cMv5wD7e6cFLZQ=="
+  crossorigin="anonymous"
+  referrerpolicy="no-referrer"
 ></script>
 <script src="data/audio.js"></script>
 <script src="data/battleZones.js"></script>
 <script src="data/collisions.js"></script>
-<script src="data/attack.js"></script>
+<script src="data/attacks.js"></script>
 <script src="data/monsters.js"></script>
-<script src="data/character.js"></script>
-<script src="data/utils.js"></script>
+<script src="data/characters.js"></script>
 <script src="classes.js"></script>
 <script src="index.js"></script>
 <script src="battleScene.js"></script>
