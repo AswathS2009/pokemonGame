@@ -1,4 +1,4 @@
-function rectangularCollision({rectangle1, rectangle2}) {
+function rectangularCollision({ rectangle1, rectangle2 }) {
     return (
         rectangle1.position.x + rectangle1.width >= rectangle2.position.x &&
         rectangle1.position.x <= rectangle2.position.x + rectangle2.width &&
@@ -10,12 +10,14 @@ function rectangularCollision({rectangle1, rectangle2}) {
 function checkForCharacterCollision({
     characters,
     player,
-    characterOffset = {x:0, y:0}
+    characterOffset = { x: 0, y: 0 }
 }) {
     player.interactionAsset = null
-    for(let i=0;i<characters.length;i++){
+    // monitor for character collision
+    for(let i = 0; i< characters.length; i++){
         const character = characters[i]
-        if (
+
+        if(
             rectangularCollision({
                 rectangle1:player,
                 rectangle2: {
@@ -29,6 +31,6 @@ function checkForCharacterCollision({
         ) {
             player.interactionAsset = character
             break
-        }
+        }           
     }
 }

@@ -190,7 +190,7 @@ const movables = [
   ...battleZoneBoundaries,
   ...characters
 ]
-var renderables = [
+const renderables = [
   background,
   ...boundaries,
   ...battleZoneBoundaries,

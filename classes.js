@@ -107,6 +107,9 @@ class Monster extends Sprite {
       rotation
     })
     this.health = 100
+    this.maxHealth = 100
+    this.level = 1
+    this.xp = 0
     this.isEnemy = isEnemy
     this.name = name
     this.attacks = attacks
@@ -125,24 +128,26 @@ class Monster extends Sprite {
   }
 
   attack({ attack, recipient, renderedSprites }) {
+    // Check for miss (10% chance)
     const isMiss = Math.random() < 0.1
     if (isMiss) {
-        document.querySelector('#dialogueBox').style.display = 'block'
-        document.querySelector('#dialogueBox').innerHTML = 
-           this.name + 'used' + attack.name + ' but it missed!'
-        return
+      document.querySelector('#dialogueBox').style.display = 'block'
+      document.querySelector('#dialogueBox').innerHTML =
+        this.name + ' used ' + attack.name + ' but it missed!'
+      return
     }
 
+    // Check for critical hit (10% chance)
     const isCritical = Math.random() < 0.1
     let damageDealt = attack.damage
     if (isCritical) {
-        damageDealt = Math.floor(attack.damage * 2)
+      damageDealt = Math.floor(attack.damage * 2)
     }
 
     document.querySelector('#dialogueBox').style.display = 'block'
     let dialogueText = this.name + ' used ' + attack.name
     if (isCritical) {
-        dialogueText += ' (Critical Hit!) '
+      dialogueText += ' (Critical Hit!)'
     }
     document.querySelector('#dialogueBox').innerHTML = dialogueText
 
@@ -154,6 +159,7 @@ class Monster extends Sprite {
 
     recipient.health = Math.max(0, recipient.health - damageDealt)
 
+    // Show floating damage number
     const damageDisplay = document.createElement('div')
     damageDisplay.style.position = 'fixed'
     damageDisplay.style.color = isCritical ? '#ff0000' : '#ffffff'
@@ -168,109 +174,112 @@ class Monster extends Sprite {
     document.body.appendChild(damageDisplay)
 
     gsap.to(damageDisplay, {
-        y: -40,
-        opacity: 0,
-        duration: 1,
-        onComplete: () => {
-            damageDisplay.remove()
-        }
+      y: -40,
+      opacity: 0,
+      duration: 1,
+      onComplete: () => {
+        damageDisplay.remove()
+      }
     })
 
+    // Health warning - change bar color to red if <30%
     if (recipient.health < 30) {
-        gsap.to(healthBar, {
-            backgroundColor: '#ff0000',
-            duration: 0.3
-        })
+      gsap.to(healthBar, {
+        backgroundColor: '#ff0000',
+        duration: 0.3
+      })
     }
 
     switch (attack.name) {
-        case 'Fireball' :
-            audio.initFireball.play()
-            const fireballImage = new Image()
-            fireballImage.src = './img/fireball.png'
-            const fireball = new Sprite({
-                position: {
-                    x: this.position.x,
-                    y: this.position.y
-                },
-                image: fireballImage,
-                frames: {
-                    max: 4,
-                    hold: 10
-                },
-                animate: true,
-                rotation
+      case 'Fireball':
+        audio.initFireball.play()
+        const fireballImage = new Image()
+        fireballImage.src = './img/fireball.png'
+        const fireball = new Sprite({
+          position: {
+            x: this.position.x,
+            y: this.position.y
+          },
+          image: fireballImage,
+          frames: {
+            max: 4,
+            hold: 10
+          },
+          animate: true,
+          rotation
+        })
+        renderedSprites.splice(1, 0, fireball)
+
+        gsap.to(fireball.position, {
+          x: recipient.position.x,
+          y: recipient.position.y,
+          onComplete: () => {
+            // Enemy actually gets hit
+            audio.fireballHit.play()
+            gsap.to(healthBar, {
+              width: recipient.health + '%'
             })
-            renderedSprites.splice(1, 0, fireball)
 
-            gsap.to(fireball.position, {
-                x: recipient.position.x,
-                y: recipient.position.y,
-                ocComplete: () => {
-                    audio.fireballHit.play()
-                    gsap.to(healthBar, {
-                        width: recipient.health + '%'
-                    })
-
-                    gsap.to(recipient.position, {
-                        x: recipient.position.x + 10,
-                        yoyo: true,
-                        repeat: 5,
-                        duration: 0.08
-                    })
-
-                    gsap.to(recipient, {
-                        opacity: 0,
-                        repeat: 5,
-                        yoyo: true,
-                        duration: 0.08
-                    })
-                    renderedSprites.splice(1,1)
-                }
+            gsap.to(recipient.position, {
+              x: recipient.position.x + 10,
+              yoyo: true,
+              repeat: 5,
+              duration: 0.08
             })
-            break
-        
-        case 'Tackle' :
-            const t1 = gsap.timeline()
 
-            let movementDistance = 20
-            if (this.isEnemy) movementDistance = -20
-
-            t1.to(this.position, {
-                x: this.position.x - movementDistance
+            gsap.to(recipient, {
+              opacity: 0,
+              repeat: 5,
+              yoyo: true,
+              duration: 0.08
             })
-              .to(this.position, {
-                x: this.position.x + movementDistance * 2,
-                duration: 0.1,
-                onComplete: () => {
-                    audio.tackleHit.play()
-                    gsap.to(healthBar, {
-                        width: recipient.health + '%'
-                    })
+            renderedSprites.splice(1, 1)
+          }
+        })
 
-                    gsap.to(recipient.position, {
-                        x: recipient.position.x + 10,
-                        yoyo: true,
-                        repeat: 5,
-                        duration: 0.08
-                    })
+        break
+      case 'Tackle':
+        const tl = gsap.timeline()
 
-                    gsap.to(recipient, {
-                        opacity: 0,
-                        repeat: 5,
-                        yoyo: true,
-                        duration: 0.08
-                    })
-                }
+        let movementDistance = 20
+        if (this.isEnemy) movementDistance = -20
+
+        tl.to(this.position, {
+          x: this.position.x - movementDistance
+        })
+          .to(this.position, {
+            x: this.position.x + movementDistance * 2,
+            duration: 0.1,
+            onComplete: () => {
+              // Enemy actually gets hit
+              audio.tackleHit.play()
+              gsap.to(healthBar, {
+                width: recipient.health + '%'
               })
-              .to(this.position, {
-                x: this.position.x
+
+              gsap.to(recipient.position, {
+                x: recipient.position.x + 10,
+                yoyo: true,
+                repeat: 5,
+                duration: 0.08
               })
-              break
+
+              gsap.to(recipient, {
+                opacity: 0,
+                repeat: 5,
+                yoyo: true,
+                duration: 0.08
+              })
             }
+          })
+          .to(this.position, {
+            x: this.position.x
+          })
+        break
     }
-
   }
+}
+
 class Boundary {
   static width = 48
   static height = 48
@@ -281,7 +290,7 @@ class Boundary {
   }
 
   draw() {
-    c.fillStyle = 'rgba(255,0,0,0.5)'
+    c.fillStyle = 'rgba(255, 0, 0, 0)'
     c.fillRect(this.position.x, this.position.y, this.width, this.height)
   }
 }
@@ -308,6 +317,7 @@ class Character extends Sprite {
       rotation,
       scale
     })
+
     this.dialogue = dialogue
     this.dialogueIndex = 0
   }
