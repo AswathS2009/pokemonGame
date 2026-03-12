@@ -6,254 +6,6 @@
     rel="stylesheet"
   />
   <style>
-    /* * {
-      font-family: 'Press Start 2P', cursive;
-      box-sizing: border-box;
-    }
-
-    body {
-      background-color: black;
-    }
-
-    h1 {
-      margin: 0;
-    }
-
-    button {
-      border: 0;
-      cursor: pointer;
-      font-size: 16px;
-    }
-
-    button:hover {
-      background-color: #ddd;
-    }
-
-    .help-toggle {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background-color: #ff3333;
-      color: white;
-      padding: 10px 20px;
-      border: 3px solid white;
-      font-size: 14px;
-      z-index: 100;
-      cursor: pointer;
-    }
-
-    .help-toggle:hover {
-      background-color: #cc0000;
-    }
-
-    .help-panel {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background-color: white;
-      border: 4px solid black;
-      padding: 20px;
-      max-width: 600px;
-      max-height: 80vh;
-      overflow-y: auto;
-      z-index: 200;
-      display: none;
-    }
-
-    .help-panel h2 {
-      font-size: 18px;
-      margin-bottom: 15px;
-      color: #ff3333;
-    }
-
-    .help-panel h3 {
-      font-size: 12px;
-      margin-top: 15px;
-      margin-bottom: 8px;
-    }
-
-    .help-panel p {
-      font-size: 10px;
-      line-height: 1.6;
-      margin: 5px 0;
-    }
-
-    .help-panel .key {
-      background-color: #333;
-      color: white;
-      padding: 2px 8px;
-      border-radius: 3px;
-      font-size: 10px;
-    }
-
-    .close-help {
-      float: right;
-      background-color: #333;
-      color: white;
-      padding: 5px 15px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .overlay-bg {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.7);
-      z-index: 150;
-      display: none;
-    } */
-
-    /* CORNER DECORATION */
-    /* #gameCornerDecor {
-      position: fixed;
-      right: 10px;
-      bottom: 10px;
-      width: 250px;
-      background-color: #ffd700;
-      border: 4px solid black;
-      padding: 15px;
-      text-align: center;
-      font-family: 'Press Start 2P';
-      font-size: 12px;
-      z-index: 50;
-      box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.3);
-    }
-    body {
-      background: linear-gradient(135deg, #a49f02 0%, #ffa500 100%);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      margin: 0;
-      padding: 20px;
-    }
-
-    div[style*='display: inline-block'] {
-      border: 8px solid #333;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-    }
-
-    .health-bar-container {
-      background-color: #ccc;
-      height: 12px;
-      border: 2px solid #333;
-      margin: 8px 0;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .health-bar-fill {
-      background: linear-gradient(90deg, #00ff00 0%, #ffff00 50%, #ff0000 100%);
-      height: 100%;
-      transition: width 0.3s ease;
-      position: relative;
-    }
-
-    .health-bar-fill::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.4) 0%,
-        transparent 50%
-      );
-    }
-
-    #userInterface {
-      background: linear-gradient(135deg, #ffffff 0%, #f0f0f0 100%);
-    }
-
-    #attacksBox button {
-      padding: 12px;
-      margin: 5px;
-      background-color: #4caf50;
-      color: white;
-      border: 2px solid #333;
-      font-family: 'Press Start 2P';
-      font-size: 10px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    #attacksBox button:hover {
-      background-color: #45a049;
-      transform: scale(1.05);
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
-    }
-
-    #attackBox button:active {
-      transform: scale(0.95);
-    }
-
-    #dialogueBox {
-      font-size: 11px;
-      font-weight: bold;
-      color: #333;
-      animation: fadeIn 0.3s ease;
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-      }
-      to {
-        opacity: 1;
-      }
-    }
-
-    #characterDialogueBox {
-      font-size: 11px;
-      line-height: 1.6;
-      padding: 15px;
-      background: linear-gradient(135deg, #ffffff 0%, #fffacd 100%);
-      animation: slideUp 0.3s ease;
-    }
-
-    @keyframes slideUp {
-      from {
-        transform: translateY(20px);
-        opacity: 0;
-      }
-      to {
-        transform: translateY(0);
-        opacity: 1;
-      }
-    }
-
-    .monster-name {
-      font-size: 14px;
-      font-weight: bold;
-      margin-bottom: 8px;
-      color: #ff3333;
-    }
-
-    button {
-      transition: all 0.2s;
-    }
-
-    button:active {
-      transform: scale(0.95);
-    }
-    .help-toggle {
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%,
-      100% {
-        box-shadow: 0 0 5px #ff3333;
-      }
-      50% {
-        box-shadow: 0 0 15px #ff3333;
-      }
-    } */
     * {
       font-family: 'Press Start 2P', cursive;
       box-sizing: border-box;
@@ -417,7 +169,21 @@
 
     @media (max-width: 1200px), (max-height: 760px) {
       #gameCornerDecor {
-        display: none;
+        right: 12px;
+        bottom: 12px;
+        padding: 12px;
+        font-size: 10px;
+        border-width: 4px;
+      }
+    }
+
+    @media (max-width: 900px), (max-height: 620px) {
+      #gameCornerDecor {
+        right: 8px;
+        bottom: 8px;
+        padding: 8px 10px;
+        font-size: 8px;
+        border-width: 3px;
       }
     }
 
@@ -491,6 +257,22 @@
     #attackBox {
       display: grid !important ;
     }
+
+    .status-text {
+      font-size: 8px;
+      margin: 8px 0 0 0;
+      min-height: 18px;
+      color: #444;
+      line-height: 1.5;
+    }
+
+    .status-text.is-danger {
+      color: #c0392b;
+    }
+
+    .status-text.is-buff {
+      color: #1f618d;
+    }
   </style>
 </head>
 
@@ -522,11 +304,69 @@
   <p>⚔️ <strong>Track health:</strong> Watch the green health bars</p>
 
   <h3>BATTLE SYSTEM</h3>
-  <p>. Random encounters occur in tall grass (1% change per step)</p>
+  <p>. Random encounters occur in tall grass (1% chance per step)</p>
   <p>. Choose attacks by clicking buttons</p>
   <p>. Each attack has different damage and effects</p>
   <p>. Reduce enemy health to 0 to win</p>
   <p>. Click dialogue box to continue battle messages</p>
+  <p>
+    . There is a <strong>10% miss chance</strong> and a
+    <strong>10% critical hit chance</strong> (2× damage) on every damaging move
+  </p>
+
+  <h3>MOVES &amp; COOLDOWNS</h3>
+  <p>
+    🔥 <strong>Fireball</strong> — 24 dmg · Fire · 35% burn chance · 1 turn
+    cooldown
+  </p>
+  <p>
+    ☠️ <strong>Poison Sting</strong> — 10 dmg · Poison · 45% poison chance · 1
+    turn cooldown
+  </p>
+  <p>
+    ⚡ <strong>Thunder Shock</strong> — 11 dmg · Electric · 30% stun chance · 2
+    turn cooldown
+  </p>
+  <p>
+    🛡️ <strong>Iron Guard</strong> — 0 dmg · Steel · Raises your defense for 3
+    turns · 2 turn cooldown
+  </p>
+  <p>
+    💊 <strong>Recover</strong> — 0 dmg · Support · Heals 28 HP · 3 turn
+    cooldown
+  </p>
+  <p>
+    ⚔️ <strong>Tackle</strong> — 12 dmg · Normal · No cooldown · Always
+    available
+  </p>
+  <p>
+    ⏳ <strong>Cooldown</strong>: A move on cooldown shows <em>(CD X)</em> on
+    its button and is greyed out. It becomes usable again after X turns pass.
+  </p>
+
+  <h3>STATUS EFFECTS</h3>
+  <p>
+    🔥 <strong>Burn</strong> — Deals 8% of max HP as damage at the start of each
+    turn. Lasts 3 turns. Shown in <span style="color: #c0392b">red</span> under
+    the health bar.
+  </p>
+  <p>
+    ☠️ <strong>Poison</strong> — Deals 10% of max HP as damage at the start of
+    each turn. Lasts 4 turns. Shown in <span style="color: #c0392b">red</span>.
+  </p>
+  <p>
+    ⚡ <strong>Stun</strong> — The affected monster loses its next turn entirely
+    and cannot attack. Shown in <span style="color: #c0392b">red</span>.
+  </p>
+  <p>
+    🛡️ <strong>Defense Up</strong> — Reduces incoming damage. Each stage reduces
+    damage by 25% (max 3 stages). Shown in
+    <span style="color: #1f618d">blue</span>. Wears off after 3 turns.
+  </p>
+  <p>
+    💡 <strong>Tip:</strong> A monster that faints from burn or poison damage at
+    the start of its turn will not get to use its move that turn.
+  </p>
 
   <h3>PARTY SYSTEM</h3>
   <p>
@@ -624,6 +464,7 @@
       >
         100/100 HP
       </p>
+      <p id="enemyStatusText" class="status-text">Status: Normal</p>
     </div>
 
     <!-- Represents health bar of emby (us) -->
@@ -653,6 +494,7 @@
       >
         100/100 HP
       </p>
+      <p id="playerStatusText" class="status-text">Status: Normal</p>
     </div>
 
     <!-- Party Display -->

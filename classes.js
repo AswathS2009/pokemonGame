@@ -113,6 +113,16 @@ class Monster extends Sprite {
     this.isEnemy = isEnemy
     this.name = name
     this.attacks = attacks
+
+    this.cooldowns = {}
+    this.statusEffects = {
+      burn: 0,
+      poison: 0,
+      stun: 0
+    }
+    this.defenseStage = 0
+    this.defenseBuffTurns = 0
+    this.turnStartProcessed = false
   }
 
   faint() {
@@ -127,29 +137,142 @@ class Monster extends Sprite {
     audio.victory.play()
   }
 
+  getDefenseMultiplier() {
+    return 1 + this.defenseStage * 0.25
+  }
+
+  takeDamage(rawDamage) {
+    const reducedDamage = Math.max(
+      1,
+      Math.round(rawDamage / this.getDefenseMultiplier())
+    )
+    this.health = Math.max(0, this.health - reducedDamage)
+    return reducedDamage
+  }
+
+  heal(amount) {
+    const before = this.health
+    this.health = Math.min(this.maxHealth, this.health + amount)
+    return this.health - before
+  }
+
+  applyDefenseBuff(stages, duration) {
+    const oldStage = this.defenseStage
+    this.defenseStage = Math.min(3, this.defenseStage + stages)
+    this.defenseBuffTurns = Math.max(this.defenseBuffTurns, duration)
+    return this.defenseStage > oldStage
+  }
+
+  applyStatus(type, duration) {
+    if (!(type in this.statusEffects)) return false
+    const previous = this.statusEffects[type]
+    this.statusEffects[type] = Math.max(previous, duration)
+    return this.statusEffects[type] > previous
+  }
+
+  tickCooldowns() {
+    Object.keys(this.cooldowns).forEach((attackName) => {
+      if (this.cooldowns[attackName] > 0) {
+        this.cooldowns[attackName] -= 1
+      }
+      if (this.cooldowns[attackName] <= 0) {
+        delete this.cooldowns[attackName]
+      }
+    })
+  }
+
+  applyStartTurnEffects() {
+    const turnMessages = []
+
+    if (this.defenseBuffTurns > 0) {
+      this.defenseBuffTurns -= 1
+      if (this.defenseBuffTurns === 0 && this.defenseStage > 0) {
+        this.defenseStage = 0
+        turnMessages.push(this.name + "'s defense buff wore off.")
+      }
+    }
+
+    if (this.statusEffects.burn > 0) {
+      const burnDamage = Math.max(1, Math.floor(this.maxHealth * 0.08))
+      this.health = Math.max(0, this.health - burnDamage)
+      this.statusEffects.burn -= 1
+      turnMessages.push(
+        this.name + ' is burned and took ' + burnDamage + ' damage.'
+      )
+    }
+
+    if (this.statusEffects.poison > 0) {
+      const poisonDamage = Math.max(1, Math.floor(this.maxHealth * 0.1))
+      this.health = Math.max(0, this.health - poisonDamage)
+      this.statusEffects.poison -= 1
+      turnMessages.push(
+        this.name + ' is poisoned and took ' + poisonDamage + ' damage.'
+      )
+    }
+
+    return turnMessages
+  }
+
   attack({ attack, recipient, renderedSprites }) {
-    // Check for miss (10% chance)
-    const isMiss = Math.random() < 0.1
+    const dialogueBox = document.querySelector('#dialogueBox')
+    dialogueBox.style.display = 'block'
+
+    let startTurnMessages = []
+    if (!this.turnStartProcessed) {
+      startTurnMessages = this.applyStartTurnEffects()
+      this.turnStartProcessed = true
+    }
+
+    const startTurnPrefix =
+      startTurnMessages.length > 0
+        ? startTurnMessages.join('<br/>') + '<br/>'
+        : ''
+
+    if (this.health <= 0) {
+      this.tickCooldowns()
+      this.turnStartProcessed = false
+      dialogueBox.innerHTML =
+        startTurnPrefix + this.name + ' fainted before moving!'
+      return { acted: false, selfFainted: true, startTurnOnly: true }
+    }
+
+    if (this.statusEffects.stun > 0) {
+      this.statusEffects.stun -= 1
+      this.tickCooldowns()
+      this.turnStartProcessed = false
+      dialogueBox.innerHTML =
+        startTurnPrefix + this.name + ' is stunned and cannot move!'
+      return { acted: false, stunned: true }
+    }
+
+    if (this.cooldowns[attack.name] > 0) {
+      dialogueBox.innerHTML =
+        startTurnPrefix +
+        attack.name +
+        ' is on cooldown for ' +
+        this.cooldowns[attack.name] +
+        ' more turn(s)!'
+      return { acted: false, cooldownBlocked: true }
+    }
+
+    const hasDamage = attack.damage && attack.damage > 0
+    const canMiss = hasDamage
+    const isMiss = canMiss ? Math.random() < 0.1 : false
+
     if (isMiss) {
-      document.querySelector('#dialogueBox').style.display = 'block'
-      document.querySelector('#dialogueBox').innerHTML =
-        this.name + ' used ' + attack.name + ' but it missed!'
-      return
+      this.tickCooldowns()
+      this.turnStartProcessed = false
+      dialogueBox.innerHTML =
+        startTurnPrefix + this.name + ' used ' + attack.name + ' but it missed!'
+      if (attack.cooldown && attack.cooldown > 0) {
+        this.cooldowns[attack.name] = attack.cooldown
+      }
+      return { acted: true, missed: true }
     }
 
-    // Check for critical hit (10% chance)
-    const isCritical = Math.random() < 0.1
-    let damageDealt = attack.damage
-    if (isCritical) {
-      damageDealt = Math.floor(attack.damage * 2)
-    }
-
-    document.querySelector('#dialogueBox').style.display = 'block'
-    let dialogueText = this.name + ' used ' + attack.name
-    if (isCritical) {
-      dialogueText += ' (Critical Hit!)'
-    }
-    document.querySelector('#dialogueBox').innerHTML = dialogueText
+    const isCritical = hasDamage ? Math.random() < 0.1 : false
+    let rawDamage = hasDamage ? attack.damage : 0
+    if (isCritical) rawDamage = Math.floor(rawDamage * 2)
 
     let healthBar = '#enemyHealthBar'
     if (this.isEnemy) healthBar = '#playerHealthBar'
@@ -157,38 +280,95 @@ class Monster extends Sprite {
     let rotation = 1
     if (this.isEnemy) rotation = -2.2
 
-    recipient.health = Math.max(0, recipient.health - damageDealt)
+    let finalDamage = 0
 
-    // Show floating damage number
-    const damageDisplay = document.createElement('div')
-    damageDisplay.style.position = 'fixed'
-    damageDisplay.style.color = isCritical ? '#ff0000' : '#ffffff'
-    damageDisplay.style.fontSize = isCritical ? '24px' : '20px'
-    damageDisplay.style.fontWeight = 'bold'
-    damageDisplay.style.fontFamily = "'Press Start 2P', cursive"
-    damageDisplay.style.pointerEvents = 'none'
-    damageDisplay.style.zIndex = '50'
-    damageDisplay.innerHTML = `-${damageDealt}`
-    damageDisplay.style.left = recipient.position.x + 100 + 'px'
-    damageDisplay.style.top = recipient.position.y - 50 + 'px'
-    document.body.appendChild(damageDisplay)
+    if (hasDamage) {
+      finalDamage = recipient.takeDamage(rawDamage)
 
-    gsap.to(damageDisplay, {
-      y: -40,
-      opacity: 0,
-      duration: 1,
-      onComplete: () => {
-        damageDisplay.remove()
-      }
-    })
+      const damageDisplay = document.createElement('div')
+      damageDisplay.style.position = 'fixed'
+      damageDisplay.style.color = isCritical ? '#ff0000' : '#ffffff'
+      damageDisplay.style.fontSize = isCritical ? '24px' : '20px'
+      damageDisplay.style.fontWeight = 'bold'
+      damageDisplay.style.fontFamily = " 'Press Start 2P', cursive"
+      damageDisplay.style.pointerEvents = 'none'
+      damageDisplay.style.zIndex = '50'
+      damageDisplay.innerHTML = `-${finalDamage}`
+      damageDisplay.style.left = recipient.position.x + 100 + 'px'
+      damageDisplay.style.top = recipient.position.y - 50 + 'px'
+      document.body.appendChild(damageDisplay)
 
-    // Health warning - change bar color to red if <30%
-    if (recipient.health < 30) {
-      gsap.to(healthBar, {
-        backgroundColor: '#ff0000',
-        duration: 0.3
+      gsap.to(damageDisplay, {
+        y: -40,
+        opacity: 0,
+        duration: 1,
+        onComplete: () => {
+          damageDisplay.remove()
+        }
       })
+
+      if (recipient.health < recipient.maxHealth * 0.3) {
+        gsap.to(healthBar, {
+          backgroundColor: '#ff0000',
+          duration: 0.3
+        })
+      }
     }
+
+    let dialogueText = this.name + ' used ' + attack.name
+
+    if (isCritical) {
+      dialogueText += ' (Critical Hit!)'
+    }
+
+    if (attack.heal && attack.heal > 0) {
+      const healed = this.heal(attack.heal)
+      dialogueText += '<br/>' + this.name + ' recovered ' + healed + ' HP!'
+    }
+
+    if (attack.selfEffect?.defenseBuff) {
+      const { stages, duration } = attack.selfEffect.defenseBuff
+      const buffed = this.applyDefenseBuff(stages, duration)
+      if (buffed) {
+        dialogueText += '<br/>' + this.name + "'s defense rose!"
+      } else {
+        dialogueText += '<br/>' + this.name + "'s defense can't go any higher"
+      }
+    }
+
+    if (
+      attack.statusEffect &&
+      recipient.health > 0 &&
+      Math.random() < attack.statusEffect.chance
+    ) {
+      const applied = recipient.applyStatus(
+        attack.statusEffect.type,
+        attack.statusEffect.duration
+      )
+
+      if (applied) {
+        const statusLabelMap = {
+          burn: 'burned',
+          poison: 'poisoned',
+          stun: 'stunned'
+        }
+        dialogueText +=
+          '<br/>' +
+          recipient.name +
+          ' is ' +
+          statusLabelMap[attack.statusEffect.type] +
+          '!'
+      }
+    }
+
+    if (startTurnMessages.length > 0) {
+      dialogueText = startTurnMessages.join('<br/>') + '<br/>' + dialogueText
+    }
+
+    this.tickCooldowns()
+    this.turnStartProcessed = false
+
+    dialogueBox.innerHTML = dialogueText
 
     switch (attack.name) {
       case 'Fireball':
@@ -214,7 +394,6 @@ class Monster extends Sprite {
           x: recipient.position.x,
           y: recipient.position.y,
           onComplete: () => {
-            // Enemy actually gets hit
             audio.fireballHit.play()
             gsap.to(healthBar, {
               width: recipient.health + '%'
@@ -233,14 +412,15 @@ class Monster extends Sprite {
               yoyo: true,
               duration: 0.08
             })
+
             renderedSprites.splice(1, 1)
           }
         })
-
         break
       case 'Tackle':
+      case 'PoisonSting':
+      case 'ThunderShock':
         const tl = gsap.timeline()
-
         let movementDistance = 20
         if (this.isEnemy) movementDistance = -20
 
@@ -251,7 +431,6 @@ class Monster extends Sprite {
             x: this.position.x + movementDistance * 2,
             duration: 0.1,
             onComplete: () => {
-              // Enemy actually gets hit
               audio.tackleHit.play()
               gsap.to(healthBar, {
                 width: recipient.health + '%'
@@ -276,10 +455,18 @@ class Monster extends Sprite {
             x: this.position.x
           })
         break
+      case 'Recover':
+      case 'IronGuard':
+        break
     }
+
+    if (attack.cooldown && attack.cooldown > 0) {
+      this.cooldowns[attack.name] = attack.cooldown
+    }
+
+    return { acted: true, damage: finalDamage }
   }
 }
-
 class Boundary {
   static width = 48
   static height = 48

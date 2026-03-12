@@ -243,7 +243,6 @@ function animate() {
         audio.Map.stop()
         audio.initBattle.play()
         audio.battle.play()
-
         battle.initiated = true
         gsap.to('#overlappingDiv', {
           opacity: 1,

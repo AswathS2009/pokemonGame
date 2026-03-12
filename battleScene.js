@@ -16,6 +16,7 @@ let queue
 
 let isPlayerTurn = true
 let canSwitchMonster = false
+let attackButtonsLocked = false
 
 let battlesWon = 0
 
@@ -28,9 +29,8 @@ let currentEnemyIndex = 0
 const availableEnemies = ['Draggle', 'Draggle2', 'Draggle3']
 
 function setAttackButtonDisabled(disabled) {
-  document.querySelectorAll('#attacksBox button').forEach((button) => {
-    button.disabled = disabled
-  })
+  attackButtonsLocked = disabled
+  refreshAttackButtons()
 }
 
 // Initialize player party at game start
@@ -70,6 +70,68 @@ function getAliveMonstersCount() {
   return playerParty.filter((m) => m.health > 0).length
 }
 
+function getStatusSummary(monster) {
+  const parts = []
+
+  if (monster.statusEffects.burn > 0) {
+    parts.push('Burn (' + monster.statusEffects.burn + ')')
+  }
+
+  if (monster.statusEffects.poison > 0) {
+    parts.push('Poison (' + monster.statusEffects.poison + ')')
+  }
+
+  if (monster.statusEffects.stun > 0) {
+    parts.push('Stun (' + monster.statusEffects.stun + ')')
+  }
+
+  if (monster.defenseBuffTurns > 0) {
+    parts.push('Def+ (' + monster.defenseBuffTurns + ')')
+  }
+
+  return parts.length > 0 ? parts.join(' | ') : 'Normal'
+}
+
+function setStatusText(elementId, monster) {
+  const element = document.querySelector(elementId)
+  const text = getStatusSummary(monster)
+
+  element.innerHTML = 'Status: ' + text
+  element.className = 'status-text'
+
+  if (
+    monster.statusEffects.burn > 0 ||
+    monster.statusEffects.poison > 0 ||
+    monster.statusEffects.stun > 0
+  ) {
+    element.classList.add('is-danger')
+  } else if (monster.defenseBuffTurns > 0) {
+    element.classList.add('is-buff')
+  }
+}
+
+function updateStatusDisplay() {
+  if (!emby || !draggle) return
+
+  setStatusText('#playerStatusText', emby)
+  setStatusText('#enemyStatusText', draggle)
+}
+
+function refreshAttackButtons() {
+  document.querySelectorAll('#attacksBox button').forEach((button) => {
+    const attackName = button.dataset.attackName || button.innerText
+    const selectedAttack = attacks[attackName]
+    const cooldown =
+      emby && emby.cooldowns ? emby.cooldowns[attackName] || 0 : 0
+
+    button.innerHTML =
+      cooldown > 0
+        ? selectedAttack.name + ' (CD ' + cooldown + ')'
+        : selectedAttack.name
+    button.disabled = attackButtonsLocked || cooldown > 0
+  })
+}
+
 // Update HP text displays
 function updateHealthDisplay() {
   const playerMon = getActivePlayerMonster()
@@ -82,6 +144,8 @@ function updateHealthDisplay() {
 
   // Update party display as well
   updatePartyDisplay()
+  updateStatusDisplay()
+  refreshAttackButtons()
 }
 
 // Update party display UI
@@ -157,6 +221,7 @@ function initBattle() {
   emby.attacks.forEach((attack) => {
     const button = document.createElement('button')
     button.innerHTML = attack.name
+    button.dataset.attackName = attack.name
     document.querySelector('#attacksBox').append(button)
   })
 
@@ -166,14 +231,51 @@ function initBattle() {
       if (!isPlayerTurn) return
       isPlayerTurn = false
       setAttackButtonDisabled(true)
+
       const selectedAttack = attacks[e.currentTarget.innerHTML]
-      emby.attack({
+      const playerAction = emby.attack({
         attack: selectedAttack,
         recipient: draggle,
         renderedSprites
       })
 
       updateHealthDisplay()
+
+      if (playerAction && playerAction.cooldownBlocked) {
+        isPlayerTurn = true
+        setAttackButtonDisabled(false)
+        return
+      }
+
+      if (emby.health <= 0) {
+        queue.push(() => {
+          emby.faint()
+        })
+
+        queue.push(() => {
+          if (getAliveMonstersCount() > 1) {
+            canSwitchMonster = true
+            document.querySelector('#dialogueBox').innerHTML =
+              emby.name +
+              ' fainted! Press SPACE to switch Pokemon or click here to continue'
+            document.querySelector('#dialogueBox').style.display = 'block'
+          } else {
+            gsap.to('#overlappingDiv', {
+              opacity: 1,
+              onComplete: () => {
+                cancelAnimationFrame(battleAnimationId)
+                animate()
+                document.querySelector('#userInterface').style.display = 'none'
+                document.querySelector('#partyDisplay').style.display = 'none'
+                gsap.to('#overlappingDiv', { opacity: 0 })
+                battle.initiated = false
+                audio.Map.play()
+              }
+            })
+          }
+        })
+        return
+      }
 
       if (draggle.health <= 0) {
         queue.push(() => {
@@ -214,11 +316,18 @@ function initBattle() {
             }
           })
         })
+        return
       }
 
+      const availableAttacks = draggle.attacks.filter((atk) => {
+        return !draggle.cooldowns[atk.name]
+      })
+
+      const enemyAttackPool =
+        availableAttacks.length > 0 ? availableAttacks : draggle.attacks
       // draggle or enemy attacks right here
       const randomAttack =
-        draggle.attacks[Math.floor(Math.random() * draggle.attacks.length)]
+        enemyAttackPool[Math.floor(Math.random() * enemyAttackPool.length)]
 
       queue.push(() => {
         draggle.attack({
@@ -269,12 +378,19 @@ function initBattle() {
     })
 
     button.addEventListener('mouseenter', (e) => {
-      const selectedAttack = attacks[e.currentTarget.innerHTML]
-      document.querySelector('#attackType').innerHTML = selectedAttack.type
+      const selectedAttack = attacks[e.currentTarget.dataset.attackName]
+      if (!selectedAttack) return
+      document.querySelector('#attackType').innerHTML =
+        selectedAttack.type +
+        (emby.cooldowns[selectedAttack.name]
+          ? ' (CD: ' + emby.cooldowns[selectedAttack.name] + ')'
+          : '')
       document.querySelector('#attackType').style.color = selectedAttack.color
     })
   })
   setAttackButtonDisabled(false)
+  updateStatusDisplay()
+  refreshAttackButtons()
 }
 
 function animateBattle() {
@@ -309,6 +425,7 @@ function activatePartyMonster(targetIndex) {
   isPlayerTurn = true
   canSwitchMonster = false
   setAttackButtonDisabled(false)
+  refreshAttackButtons()
 
   return true
 }
