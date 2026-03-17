@@ -426,6 +426,14 @@ window.addEventListener('keydown', (e) => {
         document.querySelector('#characterDialogueBox').style.display = 'none'
 
         break
+      case 'n' :
+        if (confirm('Start a new game? This will erase saved progress.')) {
+          if (typeof window.clearSavedGame === 'function') {
+            window.clearSavedGame()
+          }
+          location.reload()
+        }
+        break
     }
     return
   }
@@ -475,6 +483,15 @@ window.addEventListener('keyup', (e) => {
     case 'd':
       keys.d.pressed = false
       break
+  }
+  if (typeof window.saveGameState === 'function') {
+    window.saveGameState()
+  }
+})
+
+window.addEventListener('beforeunload', () => {
+  if (typeof window.saveGameState === 'function') {
+    window.saveGameState()
   }
 })
 

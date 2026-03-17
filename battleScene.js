@@ -28,6 +28,117 @@ let currentEnemyIndex = 0
 
 const availableEnemies = ['Draggle', 'Draggle2', 'Draggle3']
 
+const SAVE_KEY = 'pokemonAdventureSaveV1'
+let hasLoadedSave = false
+
+function serializeMonster(monster){
+  return {
+    name: monster.name,
+    health: monster.health,
+    maxHealth: monster.maxHealth,
+    level: monster.level,
+    xp: monster.xp,
+    cooldowns: { ...monster.cooldowns},
+    statusEffects: { ...monster.statusEffects},
+    defenseStage: monster.defenseStage,
+    defenseBuffTurns: monster.defenseBuffTurns
+  }
+}
+
+function deserializeMonster(data, fallbackMonsterData) {
+  const mon = new Monster(fallbackMonsterData)
+
+  mon.health = typeof data.health === 'number' ? data.health : mon.health
+  mon.maxHealth = typeof data.maxHealth === 'number' ? data.maxHealth : mon.maxHealth
+  mon.level = typeof data.level === 'number' ? data.level : mon.level
+  mon.xp = typeof data.xp === 'number' ? data.xp : mon.xp
+  mon.cooldowns = data.cooldowns && typeof data.cooldowns === 'objects' ? { ...data.cooldowns }: {}
+  mon.statusEffects =
+    data.statusEffects && typeof data.statusEffects === 'object'
+      ? {
+        burn: data.statusEffects.burn || 0,
+        poison: data.statusEffects.poison || 0,
+        stun: data.statusEffects.stun || 0
+      }
+      : { burn: 0, poison: 0, stun: 0 }
+
+  mon.defenseStage = typeof data.defenseStage === 'number' ? data.defenseStage :0
+  mon.defenseBuffTurns = typeof data.defenseBuffTurns === 'number' ?data.defenseBuffTurns: 0
+
+  return mon
+}
+
+function saveGameState() {
+  try {
+    const saveData = {
+      battlesWon,
+      currentPartyIndex,
+      playerParty: playerParty.map(serializeMonster),
+      mapPosition:
+        typeof background != 'undefined'
+         ? { x: background.position.x, y: background.position.y}
+         : null
+    }
+    localStorage.setItem(SAVE_KEY, JSON.stringify(saveData))
+  } catch (error) {
+    console.warn('Save failed:',error)
+  }
+}
+
+function loadGameState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY)
+    if (!raw) return false
+
+    const saveData = JSON.parse(raw)
+    if (!saveData || !Array.isArray(saveData.playerParty) || saveData.playerParty.length === 0) {
+      return false
+    }
+    battlesWon = typeof saveData.battlesWon === 'number' ? saveData.battlesWon : 0
+
+    playerParty = saveData.playerParty.map((m) => deserializeMonster(m, monsters.Emby))
+
+    const requestedIndex = 
+      typeof saveData.currentPartyIndex === 'number' ? saveData.currentPartyIndex : 0
+    currentPartyIndex = Math.max(0, Math.min(requestedIndex, playerParty.length - 1))
+
+    if (playerParty[currentPartyIndex].health <= 0) {
+      const firstAlive = playerParty.findIndex((m) => m.health > 0)
+      currentPartyIndex = firstAlive >=0 ? firstAlive : 0
+    }
+
+    if (
+      saveData.mapPosition &&
+      typeof saveData.mapPosition.x === 'number' &&
+      typeof saveData.mapPosition.y === 'number' &&
+      typeof background !== 'undefined' && 
+      typeof movables !== 'undefined'
+    ) {
+      const dx = saveData.mapPosition.x - background.position.x
+      const dy = saveData.mapPosition.y - background.position.y
+      movables.forEach((movable) => {
+        movable.position.x += dx
+        movable.position.y += dy
+      })
+    }
+    return true
+
+  } catch(error) {
+    console.warn('Load failed:', error)
+    return false
+  }
+}
+
+function clearSavedGame() {
+  localStorage.removeItem(SAVE_KEY)
+}
+
+window.saveGameState = saveGameState
+window.loadGameState = loadGameState
+window.clearSavedGame = clearSavedGame
+
+
+
 function setAttackButtonDisabled(disabled) {
   attackButtonsLocked = disabled
   refreshAttackButtons()
@@ -193,7 +304,12 @@ function initBattle() {
 
   // Initialize party if not done yet
   if (playerParty.length === 0) {
-    initializePlayerParty()
+    if (!hasLoadedSave) {
+      hasLoadedSave = loadGameState()
+    }
+    if (!hasLoadedSave) {
+      initializePlayerParty()
+    }
   }
 
   const randomEnemyName =
@@ -284,6 +400,7 @@ function initBattle() {
         queue.push(() => {
           battlesWon++
           emby.xp += 30
+          saveGameState()
           // Level up if XP reaches 100
           if (emby.xp >= 100) {
             emby.xp = emby.xp - 100
@@ -401,7 +518,12 @@ function animateBattle() {
     sprite.draw()
   })
 }
-
+if(!hasLoadedSave) {
+  hasLoadedSave = loadGameState()
+}
+if (!hasLoadedSave && playerParty.length === 0) {
+  initializePlayerParty()
+}
 animate()
 // initBattle()
 // animateBattle()
@@ -426,7 +548,7 @@ function activatePartyMonster(targetIndex) {
   canSwitchMonster = false
   setAttackButtonDisabled(false)
   refreshAttackButtons()
-
+  saveGameState()
   return true
 }
 
