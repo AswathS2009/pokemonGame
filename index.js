@@ -84,7 +84,7 @@ charactersMap.forEach((row, i) => {
             max: 4,
             hold: 60
           },
-          scale: 2,
+          scale: 3,
           animate: true,
           dialogue: ['...', 'Hey mister, have you seen my Doggochu?']
         })
@@ -107,7 +107,7 @@ charactersMap.forEach((row, i) => {
             max: 4,
             hold: 60
           },
-          scale: 2.5,
+          scale: 3,
           dialogue:
             trainerData && trainerData
               ? trainerData.preBattleDialogue
