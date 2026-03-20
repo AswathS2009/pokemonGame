@@ -1,64 +1,100 @@
-A small Pokemon-style game made with HTML Cancas and JavaScript.
+# Pokemon-Style Browser Game
 
-I build this to learn game development in a fun way.
+A small Pokemon-style game made with HTML Canvas and JavaScript.
 
-You can walk around town,talk to NPCs, and battle monsters.
+I built this project to learn game development in a fun and practical way.
 
-What You Can Do :
-    > Move around the map with WASD
-    > Talk to NPCs with Space
-    > Start wild battles by walking in grass
-    > Fight trainer battles by talking to trainer NPCs
-    > Use attack moves with cooldowns and status effects
-    > Switch between 3 party monsters during battle
-    > Run from wild battles
-    > See live HP bars, status text, and party info
+---
 
-Controls :
-    > W / A / S / D: move
-    > Space: talk / continue dialogue
-    > 1 / 2 / 3: switch party monster in battle
-    > Click attack buttons to attack
-    > Click dialogue box to continue battle messages
-    > Run button: escape a wild battle
-    > N: start a new game (clears saved progress)
+## Features
 
-Battle System (Simple) :
-    > Wild encounters happen in grass while moving
-    > Damaging moves can miss (10%)
-    > Damaging moves can crit (10%, double damage)
-    > Fireball can burn
-    > Poison Sting can poison
-    > Thunder Shock can stun
-    > Iron Guard boosts defense for a few turns
-    > Recover heals HP
-    > Enemy monsters are stronger (300 HP) for more challenge
+- Walk around a town map
+- Talk to NPCs
+- Enter wild battles in grass
+- Fight trainer battles
+- Use attack moves with cooldowns and status effects
+- Switch between 3 party monsters during battle
+- Run from wild battles
+- View live HP bars, status text, and party info
 
-Party :
-    You start with:
-        > Charmander
-        > Bulbasaur
-        > Squirtle
-        Each one has different move sets.
-        When you switch, the attack buttons update to that monster’s moves.
+---
 
-Save :
-    Auto-save currently stores: Total battles won
+## Controls
 
-Tech Used :
-    > HTML
-    > CSS
-    > JavaScript
-    > HTML Canvas
-    > GSAP (animations)
-    > Howler.js (audio)
+| Key | Action |
+|-----|--------|
+| W / A / S / D | Move |
+| Space | Talk / Continue dialogue |
+| 1 / 2 / 3 | Switch party monster (battle) |
+| Mouse Click | Attack / Continue battle messages |
+| Run Button | Escape wild battle |
+| N | Start a new game (clears saved progress) |
 
-Why I Made This :
+---
 
-    This project is my learning playground for:
-        > Canvas rendering
-        > Sprite animation
-        > Turn-based battle logic
-        > Game UI/UX basics
-        > Working with tile maps
-        > Run It
+## Battle System
+
+- Wild encounters occur when walking in grass
+- 10% chance for attacks to miss
+- 10% chance for critical hits (2× damage)
+- Status effects:
+  - Fireball → Burn
+  - Poison Sting → Poison
+  - Thunder Shock → Stun
+- Iron Guard boosts defense temporarily
+- Recover restores HP
+- Enemy monsters have 300 HP for added difficulty
+
+---
+
+## Party System
+
+You start with:
+
+- Charmander  
+- Bulbasaur  
+- Squirtle  
+
+Each monster has unique moves.
+
+Switching monsters updates available attacks dynamically.
+
+---
+
+## Save System
+
+- Auto-save feature
+- Currently stores:
+  - Total battles won
+
+---
+
+## Tech Stack
+
+- HTML  
+- CSS  
+- JavaScript  
+- HTML Canvas  
+- GSAP (animations)  
+- Howler.js (audio)
+
+---
+
+## Why I Made This
+
+This project serves as my learning playground for:
+
+- Canvas rendering  
+- Sprite animation  
+- Turn-based battle systems  
+- Game UI/UX fundamentals  
+- Tile-based maps  
+
+---
+
+## Future Improvements
+
+- Mobile support  
+- More monsters and abilities  
+- Better save system  
+- Sound and animation enhancements  
