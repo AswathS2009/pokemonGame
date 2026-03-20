@@ -12,6 +12,8 @@ class Sprite {
     this.position = position
     this.image = new Image()
     this.frames = { ...frames, val: 0, elapsed: 0 }
+    this.width = 0
+    this.height = 0
     this.image.onload = () => {
       this.width = (this.image.width / this.frames.max) * scale
       this.height = this.image.height * scale
@@ -106,8 +108,8 @@ class Monster extends Sprite {
       animate,
       rotation
     })
-    this.health = 100
-    this.maxHealth = 100
+    this.health = isEnemy ? 300 : 100
+    this.maxHealth = this.health
     this.level = 1
     this.xp = 0
     this.isEnemy = isEnemy
@@ -277,6 +279,12 @@ class Monster extends Sprite {
     let healthBar = '#enemyHealthBar'
     if (this.isEnemy) healthBar = '#playerHealthBar'
 
+    const recipientHealthPercent = () => {
+      const max = recipient.maxHealth > 0 ? recipient.maxHealth : 100
+      const percent = (recipient.health / max) * 100
+      return Math.max(0, Math.min(100, percent))
+    }
+
     let rotation = 1
     if (this.isEnemy) rotation = -2.2
 
@@ -306,13 +314,6 @@ class Monster extends Sprite {
           damageDisplay.remove()
         }
       })
-
-      if (recipient.health < recipient.maxHealth * 0.3) {
-        gsap.to(healthBar, {
-          backgroundColor: '#ff0000',
-          duration: 0.3
-        })
-      }
     }
 
     let dialogueText = this.name + ' used ' + attack.name
@@ -370,6 +371,54 @@ class Monster extends Sprite {
 
     dialogueBox.innerHTML = dialogueText
 
+    const applyCommonHitEffect = () => {
+      audio.tackleHit.play()
+      gsap.to(healthBar, {
+        width: recipientHealthPercent() + '%'
+      })
+
+      gsap.to(recipient.position, {
+        x: recipient.position.x + 10,
+        yoyo: true,
+        repeat: 5,
+        duration: 0.08
+      })
+
+      gsap.to(recipient, {
+        opacity: 0,
+        repeat: 5,
+        yoyo: true,
+        duration: 0.08
+      })
+    }
+
+    const spawnTypePulse = (color) => {
+      const pulse = document.createElement('div')
+      pulse.style.position = 'fixed'
+      pulse.style.left = recipient.position.x + 60 + 'px'
+      pulse.style.top = recipient.position.y + 40 + 'px'
+      pulse.style.width = '20px'
+      pulse.style.height = '20px'
+      pulse.style.borderRadius = '50%'
+      pulse.style.background = color
+      pulse.style.pointerEvents = 'none'
+      pulse.style.zIndex = '60'
+      pulse.style.boxShadow = '0 0 12px ' + color
+      document.body.appendChild(pulse)
+
+      gsap.to(pulse, {
+        width: 90,
+        height: 90,
+        opacity: 0,
+        x: -35,
+        y: -35,
+        duration: 0.35,
+        onComplete: () => {
+          pulse.remove()
+        }
+      })
+    }
+
     switch (attack.name) {
       case 'Fireball':
         audio.initFireball.play()
@@ -395,60 +444,75 @@ class Monster extends Sprite {
           y: recipient.position.y,
           onComplete: () => {
             audio.fireballHit.play()
-            gsap.to(healthBar, {
-              width: recipient.health + '%'
-            })
-
-            gsap.to(recipient.position, {
-              x: recipient.position.x + 10,
-              yoyo: true,
-              repeat: 5,
-              duration: 0.08
-            })
-
-            gsap.to(recipient, {
-              opacity: 0,
-              repeat: 5,
-              yoyo: true,
-              duration: 0.08
-            })
+            applyCommonHitEffect()
 
             renderedSprites.splice(1, 1)
           }
         })
         break
-      case 'Tackle':
       case 'PoisonSting':
+        const poisonTl = gsap.timeline()
+        let poisonMoveDistance = 20
+        if (this.isEnemy) poisonMoveDistance = -20
+
+        poisonTl
+          .to(this.position, {
+            x: this.position.x - poisonMoveDistance
+          })
+          .to(this.position, {
+            x: this.position.x + poisonMoveDistance * 2,
+            duration: 0.1,
+            onComplete: () => {
+              spawnTypePulse('rgba(46, 204, 113, 0.75)')
+              applyCommonHitEffect()
+            }
+          })
+          .to(this.position, {
+            x: this.position.x
+          })
+        break
       case 'ThunderShock':
-        const tl = gsap.timeline()
+        const shockTl = gsap.timeline()
+        let shockMoveDistance = 20
+        if (this.isEnemy) shockMoveDistance = -20
+
+        shockTl
+          .to(this.position, {
+            x: this.position.x - shockMoveDistance
+          })
+          .to(this.position, {
+            x: this.position.x + shockMoveDistance * 2,
+            duration: 0.1,
+            onComplete: () => {
+              spawnTypePulse('rgba(52, 152, 219, 0.75)')
+              gsap.to(recipient.position, {
+                x: recipient.position.x + 4,
+                yoyo: true,
+                repeat: 8,
+                duration: 0.03
+              })
+
+              applyCommonHitEffect()
+            }
+          })
+          .to(this.position, {
+            x: this.position.x
+          })
+        break
+      case 'Tackle':
+        const tackleTl = gsap.timeline()
         let movementDistance = 20
         if (this.isEnemy) movementDistance = -20
 
-        tl.to(this.position, {
-          x: this.position.x - movementDistance
-        })
+        tackleTl
+          .to(this.position, {
+            x: this.position.x - movementDistance
+          })
           .to(this.position, {
             x: this.position.x + movementDistance * 2,
             duration: 0.1,
             onComplete: () => {
-              audio.tackleHit.play()
-              gsap.to(healthBar, {
-                width: recipient.health + '%'
-              })
-
-              gsap.to(recipient.position, {
-                x: recipient.position.x + 10,
-                yoyo: true,
-                repeat: 5,
-                duration: 0.08
-              })
-
-              gsap.to(recipient, {
-                opacity: 0,
-                repeat: 5,
-                yoyo: true,
-                duration: 0.08
-              })
+              applyCommonHitEffect()
             }
           })
           .to(this.position, {
@@ -492,7 +556,9 @@ class Character extends Sprite {
     animate = false,
     rotation = 0,
     scale = 1,
-    dialogue = ['']
+    dialogue = [''],
+    role = 'npc',
+    trainerId = null
   }) {
     super({
       position,
@@ -507,5 +573,7 @@ class Character extends Sprite {
 
     this.dialogue = dialogue
     this.dialogueIndex = 0
+    this.role = role
+    this.trainerId = trainerId
   }
 }
